@@ -12,49 +12,26 @@
 
 #include "codexion.h"
 
-int	test2int(inputs *arguments, char *s1, char *s2, int i, int j);
+int	test2int(inputs *arguments, char *s1)
 {
 	int value_1;
-	int value_2;
 
 	if (ft_atoi0(s1))
 	{
-		printf("The %s should be an integer", arguments[i]);
+		printf("The variable %s should be an integer", s1);
 		return (0);
 	}
 	value_1 = atoi(s1);
-	if (ft_atoi0(s2))
+	if (value_1 < 0)
 	{
-		printf("The %s should be an integer", arguments[j]);
-		return (0);
-	}
-	value_1 = atoi(s2);
-	if (value_1 || value_2 < 0)
-	{
-		if (value_1 < 0)
-			printf("The number of coder should be equal or greater then 0");
-		else
-			(value < 0) printf("The time_to_burnout should be equal or greater then 0");
+		printf("The entered variable should be bigger than 0");
 		return (0);
 	}
 	return (1);
 }
 
-int	parsing(inputs *arguments, char **str_inputs)
+void fill_inputs(inputs *arguments, char **str_inputs)
 {
-	if (test2int(arguments, str_inputs[0], str_inputs[1], 0, 1))
-		return (0);
-	if (test2int(arguments, str_inputs[2], str_inputs[3], 2, 3))
-		return (0);
-	if (test2int(arguments, str_inputs[4], str_inputs[5], 4, 5))
-		return (0);
-	if (test2int(arguments, str_inputs[6], str_inputs[6], 6, 6))
-		return (0);
-	if ((!(strcmp("fifo", str_inputs[7]))) || !(strcmp("edf", str_inputs[7])))
-	{
-		printf("Scheduler must be fifo or edf");
-		return (0);
-	}
 	arguments->nb_coders = atoi(str_inputs[0]);
 	arguments->nb_dongles = atoi(str_inputs[0]);
 	arguments->time_to_burnout = atoi(str_inputs[1]);
@@ -64,5 +41,23 @@ int	parsing(inputs *arguments, char **str_inputs)
 	arguments->nb_cmpls_required = atoi(str_inputs[5]);
 	arguments->dongle_cooldown = atoi(str_inputs[6]);
 	arguments->scheduler = str_inputs[7];
+}
+
+int	parsing(inputs *arguments, char **str_inputs)
+{
+	if (test2int(arguments, str_inputs[0]) || test2int(arguments, str_inputs[1]))
+		return (0);
+	if (test2int(arguments, str_inputs[2]) || test2int(arguments, str_inputs[3]))
+		return (0);
+	if (test2int(arguments, str_inputs[4]) || test2int(arguments, str_inputs[5]))
+		return (0);
+	if (test2int(arguments, str_inputs[6]))
+		return (0);
+	if ((!(strcmp("fifo", str_inputs[7]))) || !(strcmp("edf", str_inputs[7])))
+	{
+		printf("Scheduler must be fifo or edf");
+		return (0);
+	}
+	fill_inputs(arguments, str_inputs);
 	return (1);
 }

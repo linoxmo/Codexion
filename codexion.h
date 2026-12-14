@@ -33,7 +33,7 @@ typedef struct inputs_struct{
 } inputs;
 
 int parsing(inputs* arguments, char** str_inputs);
-int test2int(inputs* arguments, char* s1, char *s2, int i, int j);
+int test2int(inputs* arguments, char* s1);
 int ft_atoi0(char *arg);
 
 #endif

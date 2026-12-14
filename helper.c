@@ -14,10 +14,17 @@
 
 
 int ft_atoi0(char *arg){
+    
     if (!atoi(arg)) {
+        printf("%s\n",arg);
+        printf("%d\n",strcmp(arg, "0"));
+        /*
         if (!(strcmp(arg, "0"))){
+            write(1, "hey\n", 4);
             return (0);
         }
+        */
+        return 0;
     }
     return (1);
 }

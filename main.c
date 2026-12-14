@@ -12,19 +12,23 @@
 
 #include "codexion.h"
 
-
-int main(int ac, char ** argv)
+int	main(int ac, char **argv)
 {
-    inputs *arguments;
+	inputs *arguments;
 
-    if (ac != 8){
-        printf("Your input must have a.out + 7 arguments \
-wich are in order: ' number_of_coders time_to_burnout time_to_compile time_to_debug \
+	if (ac != 8)
+	{
+		printf("Your input must have a.out + 7 arguments\
+wich are in order: ' number_of_coders time_to_burnout time_to_compile time_to_debug\
 time_to_refactor number_of_compiles_required dongle_cooldown scheduler '\n");
-    }
-    if (parsing(arguments, argv)){
-        return 0;
-    }
-    printf("parsing good");
-    return 1;
+		return (0);
+	}
+	
+	if (parsing(arguments, argv))
+	{
+		return (0);
+	}
+	printf("parsing good");
+	return (1);
+	
 }

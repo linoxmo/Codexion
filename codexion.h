@@ -19,6 +19,7 @@
 # include <pthread.h>
 # include <time.h>
 # include <string.h>
+#include <sys/time.h>
 
 typedef struct inputs_struct{
     int nb_coders;
@@ -32,8 +33,38 @@ typedef struct inputs_struct{
     char * scheduler;
 } inputs;
 
+typedef struct info_shared{
+
+    inputs argument;
+    int init_time;
+    int stop;
+    pthread_mutex_t stop_mutex;
+    pthread_mutex_t showmutex;
+}shared;
+
+typedef struct info_dongle{
+    pthread_mutex_t dongle;
+    long available_at;
+} dongle;
+
+typedef struct info_coder{
+    int id;
+    pthread_t coder;
+    long lst_compile;
+    int nb_ofcompile;
+    pthread_mutex_t data_mutex;
+    dongle *left;
+    dongle *right;
+    shared *sh;
+} coder;
+
 int parsing(inputs* arguments, char** str_inputs);
 int test2int(inputs* arguments, char* s1);
 int ft_atoi0(char *arg);
+void create_thread(inputs arguments, int *coders);
+int is_stopped(shared *sh);
+long get_time_ms(void);
+long timestamp(shared *sh);
+void print_log(coder *c, char *msg);
 
 #endif

@@ -1,6 +1,6 @@
 NAME = codexion
 
-SRCS = main.c helper.c parsing.c
+SRCS = main.c helper.c parsing.c thread_manager.c thread_init.c
 
 OBJS = $(SRCS:.c=.o)
 

@@ -12,23 +12,33 @@
 
 #include "codexion.h"
 
+void codexion(inputs arguments){
+
+	int *coders = malloc(sizeof(int) * arguments.nb_coders);
+	int *dongles = malloc(sizeof(int) * arguments.nb_dongles);
+	
+}
+
 int	main(int ac, char **argv)
 {
 	inputs *arguments;
 
-	if (ac != 8)
+	arguments = malloc(sizeof(inputs));
+	if (ac != 9)
 	{
 		printf("Your input must have a.out + 7 arguments\
 wich are in order: ' number_of_coders time_to_burnout time_to_compile time_to_debug\
 time_to_refactor number_of_compiles_required dongle_cooldown scheduler '\n");
-		return (0);
+		return (-1);
 	}
-	
-	if (parsing(arguments, argv))
+	if (parsing(arguments, argv) == 0)
 	{
-		return (0);
+		return (-1);
 	}
-	printf("parsing good");
-	return (1);
-	
+	printf("parsing good, scheduler is %s\n", arguments->scheduler);
+	long t1 = get_time_ms();
+	usleep(100000);
+	long t2 = get_time_ms();
+	printf("écart : %ld ms\n", t2 - t1);
+	return (0);
 }

@@ -12,13 +12,18 @@
 
 #include "codexion.h"
 
-int	test2int(inputs *arguments, char *s1)
+int	test2int(char *s1)
 {
-	int value_1;
+	int	value_1;
 
 	if (!ft_atoi0(s1))
 	{
 		printf("The variable %s should be an integer\n", s1);
+		return (0);
+	}
+	if (ft_atoi0(s1) == 2)
+	{
+		printf("Your int should be < 2147483647\n");
 		return (0);
 	}
 	value_1 = atoi(s1);
@@ -30,8 +35,8 @@ int	test2int(inputs *arguments, char *s1)
 	return (1);
 }
 
-void fill_inputs(inputs *arguments, char **str_inputs)
-{	
+void	fill_inputs(inputs *arguments, char **str_inputs)
+{
 	arguments->nb_coders = atoi(str_inputs[1]);
 	arguments->nb_dongles = arguments->nb_coders;
 	arguments->time_to_burnout = atoi(str_inputs[2]);
@@ -45,17 +50,18 @@ void fill_inputs(inputs *arguments, char **str_inputs)
 
 int	parsing(inputs *arguments, char **str_inputs)
 {
-	if (!test2int(arguments, str_inputs[1]) || !test2int(arguments, str_inputs[2]))
+	if (!test2int(str_inputs[1]) || !test2int(str_inputs[2]))
 		return (0);
-	if (!test2int(arguments, str_inputs[3]) || !test2int(arguments, str_inputs[4]))
+	if (!test2int(str_inputs[3]) || !test2int(str_inputs[4]))
 		return (0);
-	if (!test2int(arguments, str_inputs[5]) || !test2int(arguments, str_inputs[6]))
+	if (!test2int(str_inputs[5]) || !test2int(str_inputs[6]))
 		return (0);
-	if (!test2int(arguments, str_inputs[7]))
+	if (!test2int(str_inputs[7]))
 		return (0);
-	if ((!(strcmp("fifo", str_inputs[8]) == 0)) && (!(strcmp("edf", str_inputs[8]) == 0)))
+	if ((!(strcmp("fifo", str_inputs[8]) == 0)) && (!(strcmp("edf",
+					str_inputs[8]) == 0)))
 	{
-		printf("Scheduler must be fifo or edf");
+		printf("Scheduler must be fifo or edf\n");
 		return (0);
 	}
 	fill_inputs(arguments, str_inputs);

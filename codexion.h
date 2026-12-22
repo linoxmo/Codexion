@@ -19,7 +19,7 @@
 # include <pthread.h>
 # include <time.h>
 # include <string.h>
-#include <sys/time.h>
+# include <sys/time.h>
 
 typedef struct inputs_struct{
     int nb_coders;
@@ -36,15 +36,23 @@ typedef struct inputs_struct{
 typedef struct info_shared{
 
     inputs argument;
-    int init_time;
+    long init_time;
     int stop;
     pthread_mutex_t stop_mutex;
     pthread_mutex_t showmutex;
 }shared;
 
+typedef struct info_coder coder;
+
 typedef struct info_dongle{
     pthread_mutex_t dongle;
+    pthread_cond_t cond;
     long available_at;
+    int             in_use;
+    long            ticket;
+    int             nb_waiting;
+    coder          *queue[2];
+    long            key[2];
 } dongle;
 
 typedef struct info_coder{
@@ -59,12 +67,24 @@ typedef struct info_coder{
 } coder;
 
 int parsing(inputs* arguments, char** str_inputs);
-int test2int(inputs* arguments, char* s1);
+int test2int(char* s1);
 int ft_atoi0(char *arg);
-void create_thread(inputs arguments, int *coders);
 int is_stopped(shared *sh);
 long get_time_ms(void);
 long timestamp(shared *sh);
 void print_log(coder *c, char *msg);
+int init_shared(shared *sh, inputs arguments);
+int init_coders(coder *coders, dongle *dongles, shared *sh);
+int init_dongles(dongle *dongles, int nb);
+void *routine(void *arg);
+int take_dongles(coder *c);
+void release_dongles(coder *c);
+int compiles_done(coder *c);
+void *monitor_routine(void *arg);
+void enqueue(dongle *d, coder *c);
+void dequeue(dongle *d, coder *c);
+int is_head(dongle *d, coder *c);
+int take_dongle(coder *c, dongle *d);
+void release_dongles(coder *c);
 
 #endif

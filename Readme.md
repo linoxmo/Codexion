@@ -1,3 +1,5 @@
+*This activity has been created as part of the 42 curriculum by tmagoudi*
+
 # Description:
 
 In this Subject, we will manipulate the library pthread in c to understand the Basics of threads. 

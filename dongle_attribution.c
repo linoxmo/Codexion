@@ -12,7 +12,7 @@
 
 #include "codexion.h"
 
-static void	wait_1ms(dongle *d)
+static void	wait_1ms(t_dongle *d)
 {
 	struct timeval	tv;
 	struct timespec	ts;
@@ -28,7 +28,7 @@ static void	wait_1ms(dongle *d)
 	pthread_cond_timedwait(&d->cond, &d->dongle, &ts);
 }
 
-int	take_dongle(coder *c, dongle *d)
+int	take_dongle(t_coder *c, t_dongle *d)
 {
 	pthread_mutex_lock(&d->dongle);
 	enqueue(d, c);
@@ -48,7 +48,7 @@ int	take_dongle(coder *c, dongle *d)
 	return (1);
 }
 
-void	release_dongle(coder *c, dongle *d)
+void	release_dongle(t_coder *c, t_dongle *d)
 {
 	pthread_mutex_lock(&d->dongle);
 	d->in_use = 0;
@@ -57,10 +57,10 @@ void	release_dongle(coder *c, dongle *d)
 	pthread_mutex_unlock(&d->dongle);
 }
 
-int	take_dongles(coder *c)
+int	take_dongles(t_coder *c)
 {
-	dongle	*first;
-	dongle	*second;
+	t_dongle	*first;
+	t_dongle	*second;
 
 	first = c->left;
 	second = c->right;
@@ -86,7 +86,7 @@ int	take_dongles(coder *c)
 	return (1);
 }
 
-void	release_dongles(coder *c)
+void	release_dongles(t_coder *c)
 {
 	release_dongle(c, c->left);
 	release_dongle(c, c->right);

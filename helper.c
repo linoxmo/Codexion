@@ -52,7 +52,7 @@ int	ft_atoi0(char *arg)
 	return (1);
 }
 
-int	is_stopped(shared *sh)
+int	is_stopped(t_shared *sh)
 {
 	int	val;
 

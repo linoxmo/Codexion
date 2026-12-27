@@ -12,14 +12,14 @@
 
 #include "codexion.h"
 
-int	init_shared(shared *sh, inputs arguments)
+int	init_shared(t_shared *sh, t_inputs arguments)
 {
 	sh->argument = arguments;
 	sh->init_time = get_time_ms();
 	sh->stop = 0;
 	if (pthread_mutex_init(&sh->stop_mutex, NULL) != 0)
 		return (0);
-	if (pthread_mutex_init(&sh->stop_mutex, NULL) != 0)
+	if (pthread_mutex_init(&sh->showmutex, NULL) != 0)
 	{
 		pthread_mutex_destroy(&sh->stop_mutex);
 		return (0);
@@ -27,7 +27,7 @@ int	init_shared(shared *sh, inputs arguments)
 	return (1);
 }
 
-int	init_coders(coder *coders, dongle *dongles, shared *sh)
+int	init_coders(t_coder *coders, t_dongle *dongles, t_shared *sh)
 {
 	int	i;
 	int	nb;
@@ -49,7 +49,7 @@ int	init_coders(coder *coders, dongle *dongles, shared *sh)
 	return (1);
 }
 
-int	init_dongles(dongle *dongles, int nb)
+int	init_dongles(t_dongle *dongles, int nb)
 {
 	int	i;
 

@@ -12,7 +12,7 @@
 
 #include "codexion.h"
 
-static void	precise_sleep(shared *sh, long ms)
+static void	precise_sleep(t_shared *sh, long ms)
 {
 	long	start;
 
@@ -21,7 +21,7 @@ static void	precise_sleep(shared *sh, long ms)
 		usleep(500);
 }
 
-static void	ft_code(coder *c)
+static void	ft_code(t_coder *c)
 {
 	print_log(c, "is compiling");
 	pthread_mutex_lock(&c->data_mutex);
@@ -33,13 +33,13 @@ static void	ft_code(coder *c)
 	pthread_mutex_unlock(&c->data_mutex);
 }
 
-static void	ft_debugging(coder *c)
+static void	ft_debugging(t_coder *c)
 {
 	print_log(c, "is debugging");
 	precise_sleep(c->sh, c->sh->argument.time_to_debug);
 }
 
-static void	ft_refactoring(coder *c)
+static void	ft_refactoring(t_coder *c)
 {
 	print_log(c, "is refactoring");
 	precise_sleep(c->sh, c->sh->argument.time_to_refactor);
@@ -47,9 +47,9 @@ static void	ft_refactoring(coder *c)
 
 void	*routine(void *arg)
 {
-	coder	*c;
+	t_coder	*c;
 
-	c = (coder *)arg;
+	c = (t_coder *)arg;
 	while (!is_stopped(c->sh)
 		&& compiles_done(c) < c->sh->argument.nb_cmpls_required)
 	{

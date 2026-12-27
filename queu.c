@@ -12,7 +12,7 @@
 
 #include "codexion.h"
 
-static long	request_key(coder *c, dongle *d)
+static long	request_key(t_coder *c, t_dongle *d)
 {
 	long	k;
 
@@ -26,14 +26,14 @@ static long	request_key(coder *c, dongle *d)
 	return (d->ticket++);
 }
 
-void	enqueue(dongle *d, coder *c)
+void	enqueue(t_dongle *d, t_coder *c)
 {
 	d->queue[d->nb_waiting] = c;
 	d->key[d->nb_waiting] = request_key(c, d);
 	d->nb_waiting++;
 }
 
-void	dequeue(dongle *d, coder *c)
+void	dequeue(t_dongle *d, t_coder *c)
 {
 	int	i;
 
@@ -49,7 +49,7 @@ void	dequeue(dongle *d, coder *c)
 	}
 }
 
-int	is_head(dongle *d, coder *c)
+int	is_head(t_dongle *d, t_coder *c)
 {
 	int	i;
 	int	best;

@@ -6,13 +6,13 @@
 /*   By: tmagoudi <tmagoudi@learner.42.tech>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/09 18:59:23 by tmagoudi          #+#    #+#             */
-/*   Updated: 2026/12/09 18:59:45 by tmagoudi         ###   ########.fr       */
+/*   Updated: 2026/12/27 16:23:29 by tmagoudi         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-void	cleanup(shared *sh, coder *coders, dongle *dongles)
+void	cleanup(t_shared *sh, t_coder *coders, t_dongle *dongles)
 {
 	int	i;
 
@@ -34,36 +34,42 @@ void	cleanup(shared *sh, coder *coders, dongle *dongles)
 	free(dongles);
 }
 
-int	codexion(shared *sh)
+int	setup(t_shared *sh, t_coder **coders, t_dongle **dongles)
 {
-	coder		*coders;
-	dongle		*dongles;
+	if (!init_shared(sh, sh->argument))
+		return (1);
+	*coders = malloc(sizeof(t_coder) * sh->argument.nb_coders);
+	*dongles = malloc(sizeof(t_dongle) * sh->argument.nb_dongles);
+	if (!*coders || !*dongles || !init_dongles(*dongles,
+			sh->argument.nb_dongles) || !init_coders(*coders, *dongles, sh))
+	{
+		free(*coders);
+		free(*dongles);
+		pthread_mutex_destroy(&sh->stop_mutex);
+		pthread_mutex_destroy(&sh->showmutex);
+		return (1);
+	}
+	return (0);
+}
+
+int	codexion(t_shared *sh)
+{
+	t_coder		*coders;
+	t_dongle	*dongles;
 	pthread_t	monitor;
 	int			i;
 
-	if (!init_shared(sh, sh->argument))
+	if (setup(sh, &coders, &dongles))
 		return (1);
-	coders = malloc(sizeof(coder) * sh->argument.nb_coders);
-	dongles = malloc(sizeof(dongle) * sh->argument.nb_dongles);
-	if (!coders || !dongles)
-	{
-		free(coders);
-		free(dongles);
-		return (1);
-	}
-	if (!init_dongles(dongles, sh->argument.nb_dongles) || !init_coders(coders,
-			dongles, sh))
-	{
-		free(coders);
-		free(dongles);
-		return (1);
-	}
 	i = 0;
 	pthread_create(&monitor, NULL, monitor_routine, coders);
 	while (i < sh->argument.nb_coders)
 	{
 		if (pthread_create(&coders[i].coder, NULL, routine, &coders[i]) != 0)
+		{
+			set_stop(sh);
 			break ;
+		}
 		i++;
 	}
 	while (--i >= 0)
@@ -75,13 +81,13 @@ int	codexion(shared *sh)
 
 int	main(int ac, char **argv)
 {
-	shared sh;
+	t_shared	sh;
 
 	if (ac != 9)
 	{
 		printf("Usage: ./codexion number_of_coders time_to_burnout "
-				"time_to_compile time_to_debug time_to_refactor "
-				"number_of_compiles_required dongle_cooldown scheduler\n");
+			"time_to_compile time_to_debug time_to_refactor "
+			"number_of_compiles_required dongle_cooldown scheduler\n");
 		return (1);
 	}
 	if (!parsing(&sh.argument, argv))

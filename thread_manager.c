@@ -12,12 +12,12 @@
 
 #include "codexion.h"
 
-long	timestamp(shared *sh)
+long	timestamp(t_shared *sh)
 {
 	return (get_time_ms() - sh->init_time);
 }
 
-void	print_log(coder *c, char *msg)
+void	print_log(t_coder *c, char *msg)
 {
 	pthread_mutex_lock(&c->sh->showmutex);
 	if (!is_stopped(c->sh))
@@ -25,7 +25,7 @@ void	print_log(coder *c, char *msg)
 	pthread_mutex_unlock(&c->sh->showmutex);
 }
 
-int	compiles_done(coder *c)
+int	compiles_done(t_coder *c)
 {
 	int	n;
 

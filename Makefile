@@ -21,15 +21,13 @@ $(NAME): $(OBJS)
 debug: fclean
 	$(CC) -Wall -Wextra -g -pthread $(SRCS) -o codexion_dbg
 
-tsan:
-	$(CC) -Wall -Wextra -g -pthread -fsanitize=thread $(SRCS) -o codexion_tsan
-
 clean:
 	rm -f $(OBJS)
 
 fclean: clean
-	rm -f $(NAME) codexion_dbg codexion_tsan
+	rm -f $(NAME) codexion_dbg
+	rm -f vgcore.* core core.*
 
 re: fclean all
 
-.PHONY: all clean fclean re debug tsan
+.PHONY: all clean fclean re debug

@@ -35,7 +35,7 @@ int	test2int(char *s1)
 	return (1);
 }
 
-void	fill_inputs(inputs *arguments, char **str_inputs)
+void	fill_inputs(t_inputs *arguments, char **str_inputs)
 {
 	arguments->nb_coders = atoi(str_inputs[1]);
 	arguments->nb_dongles = arguments->nb_coders;
@@ -48,7 +48,7 @@ void	fill_inputs(inputs *arguments, char **str_inputs)
 	arguments->scheduler = str_inputs[8];
 }
 
-int	parsing(inputs *arguments, char **str_inputs)
+int	parsing(t_inputs *arguments, char **str_inputs)
 {
 	if (!test2int(str_inputs[1]) || !test2int(str_inputs[2]))
 		return (0);

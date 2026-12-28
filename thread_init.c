@@ -59,6 +59,11 @@ int	init_dongles(t_dongle *dongles, int nb)
 		if (pthread_mutex_init(&dongles[i].dongle, NULL) != 0)
 			return (0);
 		dongles[i].available_at = 0;
+		if (pthread_cond_init(&dongles[i].cond, NULL) != 0)
+			return (0);
+		dongles[i].in_use = 0;
+		dongles[i].ticket = 0;
+		dongles[i].nb_waiting = 0;
 		i++;
 	}
 	return (1);

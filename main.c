@@ -40,6 +40,10 @@ int	setup(t_shared *sh, t_coder **coders, t_dongle **dongles)
 		return (1);
 	*coders = malloc(sizeof(t_coder) * sh->argument.nb_coders);
 	*dongles = malloc(sizeof(t_dongle) * sh->argument.nb_dongles);
+	if (!coders || !dongles)
+		return (-1);
+	memset(*coders, 0, sizeof(t_coder) * sh->argument.nb_coders);
+	memset(*dongles, 0, sizeof(dongles) * sh->argument.nb_dongles);
 	if (!*coders || !*dongles || !init_dongles(*dongles,
 			sh->argument.nb_dongles) || !init_coders(*coders, *dongles, sh))
 	{

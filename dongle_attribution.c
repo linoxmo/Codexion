@@ -1,18 +1,18 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   main.c                                             :+:      :+:    :+:   */
+/*   dongle_attribution.c                               :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: tmagoudi <tmagoudi@learner.42.tech>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/09 18:59:23 by tmagoudi          #+#    #+#             */
-/*   Updated: 2026/12/09 18:59:45 by tmagoudi         ###   ########.fr       */
+/*   Updated: 2026/12/30 19:38:03 by tmagoudi         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-static void	wait_1ms(t_dongle *d)
+void	wait_1ms(t_shared *sh)
 {
 	struct timeval	tv;
 	struct timespec	ts;
@@ -25,69 +25,63 @@ static void	wait_1ms(t_dongle *d)
 		ts.tv_sec++;
 		ts.tv_nsec -= 1000000000;
 	}
-	pthread_cond_timedwait(&d->cond, &d->dongle, &ts);
+	pthread_cond_timedwait(&sh->table_cond, &sh->table_mutex, &ts);
 }
 
-int	take_dongle(t_coder *c, t_dongle *d)
+static int	ready(t_dongle *d, t_coder *c)
 {
-	pthread_mutex_lock(&d->dongle);
-	enqueue(d, c);
-	while (!is_stopped(c->sh) && (d->in_use || get_time_ms() < d->available_at
-			|| !is_head(d, c)))
-		wait_1ms(d);
-	dequeue(d, c);
-	if (is_stopped(c->sh))
+	return (!d->in_use && get_time_ms() >= d->available_at && is_head(d, c));
+}
+
+static int	reserve(t_coder *c)
+{
+	t_shared	*sh;
+	int			ok;
+
+	sh = c->sh;
+	pthread_mutex_lock(&sh->table_mutex);
+	enqueue(c->left, c);
+	enqueue(c->right, c);
+	while (!is_stopped(sh) && !(ready(c->left, c) && ready(c->right, c)))
+		wait_1ms(sh);
+	dequeue(c->left, c);
+	dequeue(c->right, c);
+	ok = !is_stopped(sh);
+	if (ok)
 	{
-		pthread_cond_broadcast(&d->cond);
-		pthread_mutex_unlock(&d->dongle);
-		return (0);
+		c->left->in_use = 1;
+		c->right->in_use = 1;
 	}
-	d->in_use = 1;
-	pthread_mutex_unlock(&d->dongle);
-	print_log(c, "has taken a dongle");
-	return (1);
-}
-
-void	release_dongle(t_coder *c, t_dongle *d)
-{
-	pthread_mutex_lock(&d->dongle);
-	d->in_use = 0;
-	d->available_at = get_time_ms() + c->sh->argument.dongle_cooldown;
-	pthread_cond_broadcast(&d->cond);
-	pthread_mutex_unlock(&d->dongle);
+	pthread_mutex_unlock(&sh->table_mutex);
+	return (ok);
 }
 
 int	take_dongles(t_coder *c)
 {
-	t_dongle	*first;
-	t_dongle	*second;
-
-	first = c->left;
-	second = c->right;
-	if (second < first)
+	if (c->left == c->right)
 	{
-		first = c->right;
-		second = c->left;
-	}
-	if (!take_dongle(c, first))
-		return (0);
-	if (first == second)
-	{
+		print_log(c, "has taken a dongle");
 		while (!is_stopped(c->sh))
 			usleep(500);
-		release_dongle(c, first);
 		return (0);
 	}
-	if (!take_dongle(c, second))
-	{
-		release_dongle(c, first);
+	if (!reserve(c))
 		return (0);
-	}
+	print_log(c, "has taken a dongle");
+	print_log(c, "has taken a dongle");
 	return (1);
 }
 
 void	release_dongles(t_coder *c)
 {
-	release_dongle(c, c->left);
-	release_dongle(c, c->right);
+	long	t;
+
+	pthread_mutex_lock(&c->sh->table_mutex);
+	t = get_time_ms() + c->sh->argument.dongle_cooldown;
+	c->left->in_use = 0;
+	c->left->available_at = t;
+	c->right->in_use = 0;
+	c->right->available_at = t;
+	pthread_cond_broadcast(&c->sh->table_cond);
+	pthread_mutex_unlock(&c->sh->table_mutex);
 }

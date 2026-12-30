@@ -41,14 +41,14 @@ typedef struct info_shared
 	int						stop;
 	pthread_mutex_t			stop_mutex;
 	pthread_mutex_t			showmutex;
+	pthread_mutex_t			table_mutex;
+	pthread_cond_t			table_cond;
 }							t_shared;
 
 typedef struct info_coder	t_coder;
 
 typedef struct info_dongle
 {
-	pthread_mutex_t			dongle;
-	pthread_cond_t			cond;
 	long					available_at;
 	int						in_use;
 	long					ticket;
@@ -88,8 +88,7 @@ void						*monitor_routine(void *arg);
 void						enqueue(t_dongle *d, t_coder *c);
 void						dequeue(t_dongle *d, t_coder *c);
 int							is_head(t_dongle *d, t_coder *c);
-int							take_dongle(t_coder *c, t_dongle *d);
-void						release_dongles(t_coder *c);
 void						set_stop(t_shared *sh);
+void						wait_1ms(t_shared *sh);
 
 #endif

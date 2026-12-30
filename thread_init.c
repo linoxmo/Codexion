@@ -12,17 +12,53 @@
 
 #include "codexion.h"
 
+static int	init_mutexes(t_shared *sh)
+{
+	if (pthread_mutex_init(&sh->stop_mutex, NULL))
+		return (0);
+	if (pthread_mutex_init(&sh->showmutex, NULL))
+	{
+		pthread_mutex_destroy(&sh->stop_mutex);
+		return (0);
+	}
+	if (pthread_mutex_init(&sh->table_mutex, NULL))
+	{
+		pthread_mutex_destroy(&sh->stop_mutex);
+		pthread_mutex_destroy(&sh->showmutex);
+		return (0);
+	}
+	return (1);
+}
+
 int	init_shared(t_shared *sh, t_inputs arguments)
 {
 	sh->argument = arguments;
 	sh->init_time = get_time_ms();
 	sh->stop = 0;
-	if (pthread_mutex_init(&sh->stop_mutex, NULL) != 0)
+	if (!init_mutexes(sh))
 		return (0);
-	if (pthread_mutex_init(&sh->showmutex, NULL) != 0)
+	if (pthread_cond_init(&sh->table_cond, NULL))
 	{
 		pthread_mutex_destroy(&sh->stop_mutex);
+		pthread_mutex_destroy(&sh->showmutex);
+		pthread_mutex_destroy(&sh->table_mutex);
 		return (0);
+	}
+	return (1);
+}
+
+int	init_dongles(t_dongle *dongles, int nb)
+{
+	int	i;
+
+	i = 0;
+	while (i < nb)
+	{
+		dongles[i].in_use = 0;
+		dongles[i].available_at = 0;
+		dongles[i].ticket = 0;
+		dongles[i].nb_waiting = 0;
+		i++;
 	}
 	return (1);
 }
@@ -44,26 +80,6 @@ int	init_coders(t_coder *coders, t_dongle *dongles, t_shared *sh)
 		coders[i].sh = sh;
 		if (pthread_mutex_init(&coders[i].data_mutex, NULL) != 0)
 			return (0);
-		i++;
-	}
-	return (1);
-}
-
-int	init_dongles(t_dongle *dongles, int nb)
-{
-	int	i;
-
-	i = 0;
-	while (i < nb)
-	{
-		if (pthread_mutex_init(&dongles[i].dongle, NULL) != 0)
-			return (0);
-		dongles[i].available_at = 0;
-		if (pthread_cond_init(&dongles[i].cond, NULL) != 0)
-			return (0);
-		dongles[i].in_use = 0;
-		dongles[i].ticket = 0;
-		dongles[i].nb_waiting = 0;
 		i++;
 	}
 	return (1);

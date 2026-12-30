@@ -23,13 +23,10 @@ void	cleanup(t_shared *sh, t_coder *coders, t_dongle *dongles)
 		i++;
 	}
 	i = 0;
-	while (i < sh->argument.nb_dongles)
-	{
-		pthread_mutex_destroy(&dongles[i].dongle);
-		i++;
-	}
 	pthread_mutex_destroy(&sh->stop_mutex);
 	pthread_mutex_destroy(&sh->showmutex);
+	pthread_mutex_destroy(&sh->table_mutex);
+	pthread_cond_destroy(&sh->table_cond);
 	free(coders);
 	free(dongles);
 }
@@ -51,6 +48,8 @@ int	setup(t_shared *sh, t_coder **coders, t_dongle **dongles)
 		free(*dongles);
 		pthread_mutex_destroy(&sh->stop_mutex);
 		pthread_mutex_destroy(&sh->showmutex);
+		pthread_mutex_destroy(&sh->table_mutex);
+		pthread_cond_destroy(&sh->table_cond);
 		return (1);
 	}
 	return (0);

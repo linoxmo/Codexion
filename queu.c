@@ -6,7 +6,7 @@
 /*   By: tmagoudi <tmagoudi@learner.42.tech>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/09 18:59:23 by tmagoudi          #+#    #+#             */
-/*   Updated: 2026/12/22 20:04:47 by tmagoudi         ###   ########.fr       */
+/*   Updated: 2026/12/30 19:36:53 by tmagoudi         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,8 +38,10 @@ void	dequeue(t_dongle *d, t_coder *c)
 	int	i;
 
 	i = 0;
-	while (d->queue[i] != c)
+	while (i < d->nb_waiting && d->queue[i] != c)
 		i++;
+	if (i == d->nb_waiting)
+		return ;
 	d->nb_waiting--;
 	while (i < d->nb_waiting)
 	{
